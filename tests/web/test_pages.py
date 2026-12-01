@@ -156,6 +156,21 @@ def test_employee_submit_stores_once_even_if_reposted(client):
     assert len(client.get("/expenses").json()) == 1
 
 
+def test_employee_submit_clears_the_form_so_it_is_not_filed_twice(client):
+    act_as(client, "ana")
+    form = employee_form(
+        action="submit", amount="40.00", occurred_at="2026-11-18T12:00"
+    )
+    page = client.post("/employee", data=form)
+    assert "Submitted as expense #1." in page.text
+    assert (
+        'name="amount" inputmode="decimal" placeholder="0.00" required value=""'
+        in page.text
+    )
+    checked = client.post("/employee", data={**form, "action": "check"})
+    assert 'required value="40.00"' in checked.text  # a check keeps what you typed
+
+
 def test_employee_invalid_amount_shows_error(client):
     act_as(client, "ana")
     page = client.post("/employee", data=employee_form(amount="1.234"))
@@ -194,7 +209,8 @@ def test_employee_post_without_a_user_stores_nothing(client):
 
 
 def test_finance_view_requires_finance(client):
-    assert client.get("/finance").status_code == 403
+    signed_out = client.get("/finance", follow_redirects=False)
+    assert signed_out.status_code == 303 and signed_out.headers["location"] == "/demo"
     act_as(client, "bruno")
     page = client.get("/finance")
     assert page.status_code == 403 and "for finance" in page.text

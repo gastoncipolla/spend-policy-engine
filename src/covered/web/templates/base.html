@@ -55,5 +55,18 @@
     {% if notice %}<div class="alert notice" role="status"><strong>Done:</strong> {{ notice }}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
+  <script>
+    // Close the user menu on a click outside it or on Escape (a <details> stays open otherwise).
+    document.addEventListener("click", (event) => {
+      document.querySelectorAll("details.user-menu[open]").forEach((menu) => {
+        if (!menu.contains(event.target)) menu.removeAttribute("open");
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        document.querySelectorAll("details.user-menu[open]").forEach((menu) => menu.removeAttribute("open"));
+      }
+    });
+  </script>
 </body>
 </html>

@@ -240,6 +240,7 @@ def employee_post(
             result = expenses.submit_expense(conn, actor, expense, idempotency_key)
             decision = Decision.model_validate(result.body["decision"])
             submitted = result.body["expense"]["id"]
+            form = None  # filed: a fresh form, so the same expense is not filed twice
         else:
             decision, submitted = expenses.check_expense(conn, actor, expense), None
     except (CoveredError, ValidationError) as exc:
@@ -338,10 +339,12 @@ def finance_page(
     version: int | None = None,
     error: str | None = None,
     notice: str | None = None,
-) -> HTMLResponse:
+) -> HTMLResponse | RedirectResponse:
     actor = _actor(request, conn)
-    if actor is None or not authz.is_finance(actor):
-        message = CHOOSE_USER if actor is None else "The finance view is for finance."
+    if actor is None:
+        return RedirectResponse(DEMO, status_code=303)
+    if not authz.is_finance(actor):
+        message = "The finance view is for finance."
         return _render(
             request,
             conn,
