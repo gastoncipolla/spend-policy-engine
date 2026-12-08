@@ -274,7 +274,7 @@ def test_activation_blocked_by_clashing_manual_rule(conn, draft):
 
 
 def test_activation_blocked_by_edit_that_clashes(conn, draft):
-    first, second = (
+    _meals, second = (
         policies.add_manual_rule(conn, FINANCE, draft, 1, params, clause)
         for params, clause in SAMPLE_RULES[2:4]
     )
