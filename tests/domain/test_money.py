@@ -21,7 +21,7 @@ from covered.domain.money import (
         (" 12.5 ", 1250),
         (Decimal("199.99"), 19999),
         (3, 300),
-        ("1e2", 10000),
+        ("80.000", 8000),
     ],
 )
 def test_parse_amount_converts_to_minor_units(raw, expected):
@@ -41,7 +41,12 @@ def test_parse_amount_converts_to_minor_units(raw, expected):
         80.0,
         True,
         "1e30",
+        "1e2",
+        "1E-2",
         "10000000000.01",
+        "80.0000000000000000000000000000001",
+        "0.0100000000000000000000000000001",
+        "-1" + "0" * 40,
     ],
 )
 def test_parse_amount_rejects_invalid_input(raw):

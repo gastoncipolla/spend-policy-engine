@@ -14,6 +14,7 @@ CURRENCY = "USD"
 
 MINOR_UNIT_DIGITS = 2
 _MINOR_PER_MAJOR = 10**MINOR_UNIT_DIGITS
+_ONE_MINOR = Decimal(1).scaleb(-MINOR_UNIT_DIGITS)
 
 # SPEC-QUESTION: the spec sets no upper bound on amounts. JSON ints are unbounded
 # but SQLite INTEGER is 64-bit, so a huge amount would crash at insert (or in a
@@ -21,34 +22,42 @@ _MINOR_PER_MAJOR = 10**MINOR_UNIT_DIGITS
 # below 2**63 even when summed over millions of expenses.
 MAX_AMOUNT_MINOR = 10**12
 """Largest accepted amount in minor units (inclusive)."""
+_MAX_AMOUNT_MAJOR = Decimal(MAX_AMOUNT_MINOR).scaleb(-MINOR_UNIT_DIGITS)
 
 
 def parse_amount(value: str | Decimal | int) -> int:
     """Convert a human amount in major units (e.g. "80.00") to positive minor units (8000).
 
-    Raises `InvalidAmountError` for floats, non-numbers, non-positive amounts,
-    amounts above `MAX_AMOUNT_MINOR` and amounts with more than two decimals.
+    Raises `InvalidAmountError` for floats, non-numbers, exponent notation
+    ("1e2"), non-positive amounts, amounts above `MAX_AMOUNT_MINOR` and amounts
+    with more than two decimals.
+
+    Every check is an exact `Decimal` comparison: multiplying first would round
+    to the context precision (28 digits) and hide extra decimals.
     """
     if isinstance(value, bool | float):
         raise InvalidAmountError(
             f"Amount must be a decimal string, not {type(value).__name__}"
         )
+    if isinstance(value, str) and "e" in value.lower():
+        raise InvalidAmountError(f"Not a valid amount: {value!r}")
     try:
         amount = Decimal(value.strip()) if isinstance(value, str) else Decimal(value)
     except InvalidOperation:
         raise InvalidAmountError(f"Not a valid amount: {value!r}") from None
     if not amount.is_finite():
         raise InvalidAmountError(f"Not a valid amount: {value!r}")
-    minor = amount * _MINOR_PER_MAJOR
-    if minor != minor.to_integral_value():
+    if amount <= 0:
+        raise InvalidAmountError(f"Amount must be greater than zero: {value!r}")
+    if amount > _MAX_AMOUNT_MAJOR:
+        raise InvalidAmountError(f"Amount is too large: {value!r}")
+    # In range, the amount rounded to the cent has at most 13 digits: exact.
+    whole_minor = amount.quantize(_ONE_MINOR)
+    if whole_minor != amount:
         raise InvalidAmountError(
             f"Amount {value!r} has more than {MINOR_UNIT_DIGITS} decimal places"
         )
-    if minor <= 0:
-        raise InvalidAmountError(f"Amount must be greater than zero: {value!r}")
-    if minor > MAX_AMOUNT_MINOR:
-        raise InvalidAmountError(f"Amount is too large: {value!r}")
-    return int(minor)
+    return int(whole_minor * _MINOR_PER_MAJOR)
 
 
 def format_minor(amount_minor: int) -> str:
