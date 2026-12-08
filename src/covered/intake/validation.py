@@ -162,14 +162,15 @@ def _occurred_at(
     clock = parse_clock(payload.time)
     local_now = now.astimezone(tz).replace(second=0, microsecond=0)
     moment = local_moment(day, clock, tz)
-    if clock is None and day == local_now.date():
-        moment = min(moment, local_now)  # "today" with no time: not later than now
+    used = "noon"
+    if clock is None and day == local_now.date() and local_now < moment:
+        moment, used = local_now, "the current time"  # "today": not later than now
     if clock is None:
         flags.append(
             IntakeFlag(
                 code="time_not_stated",
                 field="occurred_at",
-                message="No time in the text; noon was used. Time rules may "
+                message=f"No time in the text; {used} was used. Time rules may "
                 "depend on it.",
             )
         )

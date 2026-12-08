@@ -139,7 +139,7 @@ sequenceDiagram
 
 Finance then approves or rejects each rule, classifies each uncompilable clause, and activates the
 version. Activation is refused while anything is still `proposed`, unconfirmed, or an approved rule is
-flagged as a conflict ([`activate_version`](../src/covered/services/policies.py#L230-L259)).
+flagged as a conflict ([`activate_version`](../src/covered/services/policies.py#L233-L262)).
 
 The default real model is Haiku 5.5; Sonnet 5.5 can be selected with `COVERED_MODEL`.
 <!-- TODO confirm after PR merge: default model switch to Haiku 5.5 and the compiler eval harness (path, how to run it). -->
@@ -226,10 +226,10 @@ actually in the code are listed.
 
 - **Where:** schema validation and deterministic checks in
   [`compiler/compile.py` `compile_text`](../src/covered/compiler/compile.py#L16-L38) and
-  [`compiler/validation.py` `validate_result`](../src/covered/compiler/validation.py#L24-L61)
+  [`compiler/validation.py` `validate_result`](../src/covered/compiler/validation.py#L28-L65)
   (clause must be a literal substring of the policy text, otherwise the rule becomes an uncompilable
-  clause; [conflicts](../src/covered/compiler/validation.py#L84-L94) are flagged). Everything is stored
-  as `proposed`; [`_activation_problems`](../src/covered/services/policies.py#L262-L281) blocks
+  clause; [conflicts](../src/covered/domain/rules.py#L188-L198) are flagged). Everything is stored
+  as `proposed`; [`_activation_problems`](../src/covered/services/policies.py#L265-L288) blocks
   activation until finance has reviewed it all. The structured-output schema puts `type` first
   ([`output_schema`](../src/covered/compiler/anthropic_provider.py#L34-L53)).
 - **Why:** LLM output is untrusted input. A clause quote that is not in the text is a hallucination we
@@ -291,7 +291,7 @@ actually in the code are listed.
 - **Where:** [`services/authz.py`](../src/covered/services/authz.py) holds every rule; services call
   it before touching data. Hidden objects are 404, not 403:
   [`_visible_expense`](../src/covered/services/expenses.py#L211-L218) and
-  [`get_version_detail`](../src/covered/services/policies.py#L123-L131). Separation of duties:
+  [`get_version_detail`](../src/covered/services/policies.py#L126-L134). Separation of duties:
   [`require_can_resolve`](../src/covered/services/authz.py#L40-L48). Unknown token is 401
   ([`api/deps.py` `get_actor`](../src/covered/api/deps.py#L32-L37)); the CLI requires `--as` for
   every finance-capable command.
@@ -326,8 +326,8 @@ actually in the code are listed.
 
 - **Where:** statuses are enums in [`store/records.py`](../src/covered/store/records.py#L16-L50).
   Policy version: `draft -> compiling -> draft | compile_failed -> active -> retired`, guarded by
-  [`require_editable`](../src/covered/services/policies.py#L339-L352) (active and retired are
-  immutable) and [`activate_version`](../src/covered/services/policies.py#L230-L259); the database
+  [`require_editable`](../src/covered/services/policies.py#L363-L376) (active and retired are
+  immutable) and [`activate_version`](../src/covered/services/policies.py#L233-L262); the database
   enforces at most one active version per policy (partial unique index in
   [`001_initial.sql`](../src/covered/store/migrations/001_initial.sql#L23)). Expense:
   `approved | pending | rejected`, and only `pending -> approved | rejected` through

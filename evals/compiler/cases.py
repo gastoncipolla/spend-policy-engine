@@ -26,8 +26,7 @@ from typing import Any, Literal
 
 from pydantic import TypeAdapter
 
-from covered.compiler.text import clause_in_text
-from covered.domain import RuleParams, UncompilableEffect
+from covered.domain import RuleParams, UncompilableEffect, clause_in_text
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CASES_DIR = Path(__file__).resolve().parent / "cases"

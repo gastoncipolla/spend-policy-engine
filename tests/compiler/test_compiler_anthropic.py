@@ -86,6 +86,13 @@ def test_default_model_is_haiku_and_overridable(monkeypatch):
     assert AnthropicProvider(client=FakeClient(response())).model == "claude-sonnet-5-5"
 
 
+def test_empty_model_env_means_default(monkeypatch):
+    monkeypatch.setenv("COVERED_MODEL", "")
+    assert AnthropicProvider(client=FakeClient(response())).model == "claude-haiku-5-5"
+    provider = get_provider({"ANTHROPIC_API_KEY": "k", "COVERED_MODEL": ""})
+    assert provider.model == "claude-haiku-5-5"
+
+
 def test_prompt_marks_per_unit_limits_as_uncompilable():
     prompt = " ".join(SYSTEM_PROMPT.split())
     assert "per night, per person" in prompt

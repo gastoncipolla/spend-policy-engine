@@ -186,3 +186,16 @@ class PolicyRule(BaseModel):
     @property
     def type(self) -> RuleType:
         return RuleType(self.params.type)
+
+
+def params_conflict(a: RuleParams, b: RuleParams) -> bool:
+    """Same type, overlapping categories, different params.
+
+    A rule without explicit categories (`categories = None`) applies to every
+    category, so it overlaps any rule of the same type.
+    """
+    if a.type != b.type or a == b:
+        return False
+    cats_a = a.explicit_categories()
+    cats_b = b.explicit_categories()
+    return not cats_a or not cats_b or bool(cats_a & cats_b)

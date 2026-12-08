@@ -26,7 +26,8 @@ from covered.compiler.schema import (
     ProposedRule,
     ProposedUncompilable,
 )
-from covered.compiler.text import normalize_whitespace, text_sha256
+from covered.compiler.text import text_sha256
+from covered.domain.text import normalize_whitespace
 
 __all__ = [
     "CLAUSE_NOT_FOUND",

@@ -124,6 +124,17 @@ def test_today_without_time_is_not_in_the_future():
                           date_text="hoy", time=None)  # fmt: skip
     assert draft.occurred_at == datetime(2026, 11, 19, 9, 0, tzinfo=TZ)
     assert "future_date" not in codes(flags)
+    [flag] = [f for f in flags if f.code == "time_not_stated"]
+    assert "the current time was used" in flag.message
+
+
+def test_today_without_time_after_noon_uses_noon():
+    evening = datetime(2026, 11, 19, 21, 0, tzinfo=UTC)  # 18:00 local
+    draft, _, flags = run("café hoy USD 120", now=evening, offset_days=0,
+                          date_text="hoy", time=None)  # fmt: skip
+    assert draft.occurred_at == datetime(2026, 11, 19, 12, 0, tzinfo=TZ)
+    [flag] = [f for f in flags if f.code == "time_not_stated"]
+    assert "noon was used" in flag.message
 
 
 def test_calendar_date_without_year_is_the_most_recent_one():
