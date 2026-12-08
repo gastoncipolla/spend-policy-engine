@@ -11,6 +11,7 @@ checking an expense never calls it.
 
 The contract is [`docs/SPEC.md`](docs/SPEC.md). How the code is organized, the request flows and the
 design patterns it uses (with links to the code) are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The tables and their relationships are in [`docs/DATA-MODEL.md`](docs/DATA-MODEL.md).
 
 ## Quickstart
 
