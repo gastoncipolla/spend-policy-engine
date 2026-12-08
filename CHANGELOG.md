@@ -18,12 +18,12 @@ Everything under "After submission" came later.
 ### Changed
 - One `clause_in_text` helper (`covered.compiler.text`) instead of a copy in the policy
   services (#18).
-- Removed the unused `unconfigured_compiler` and `COMPANY_CURRENCY` (#PR).
-- One `WEEKDAY_NAMES` constant for rule messages and rule descriptions (#PR).
+- Removed the unused `unconfigured_compiler` and `COMPANY_CURRENCY` (#20).
+- One `WEEKDAY_NAMES` constant for rule messages and rule descriptions (#20).
 - The compiler and intake providers share their call metadata, error class and
-  `COVERED_PROVIDER` switch (`covered.llm`) (#PR).
+  `COVERED_PROVIDER` switch (`covered.llm`) (#20).
 - One formatter for validation errors in the API, CLI and compiler; a problem with no field is
-  shown as its message alone (#PR).
+  shown as its message alone (#20).
 
 ## Challenge submission (2026-11-20)
 
