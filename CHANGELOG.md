@@ -15,12 +15,12 @@ Everything under "After submission" came later.
   finance form sent after the sign-in is lost keeps its "choose a user" message (#18).
 - The user menu closes on an outside click or Escape, and focus returns to it (#18).
 - Amounts with more decimals than the 28-digit precision (`80.0000000000000000000000000000001`)
-  and exponent notation (`1e2`) are rejected instead of being rounded or accepted.
+  and exponent notation (`1e2`) are rejected instead of being rounded or accepted (#19).
 - Activation is blocked when two approved rules contradict each other, also when one is
-  manual or was edited after compiling (`approved rules conflict: R3, R9`).
-- An empty `COVERED_MODEL` uses the default model instead of sending model `""` to the API.
+  manual or was edited after compiling (`approved rules conflict: R3, R9`) (#19).
+- An empty `COVERED_MODEL` uses the default model instead of sending model `""` to the API (#19).
 - Ask Covered says "the current time was used" when a "today" expense before noon gets the
-  current time, instead of saying noon was used.
+  current time, instead of saying noon was used (#19).
 
 ### Changed
 - One `clause_in_text` helper (`covered.compiler.text`) instead of a copy in the policy
