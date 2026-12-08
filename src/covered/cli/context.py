@@ -8,7 +8,7 @@ from typing import Annotated
 import typer
 from pydantic import ValidationError
 
-from covered.domain.errors import CoveredError
+from covered.domain.errors import CoveredError, describe_validation_errors
 from covered.store.db import open_database, resolve_db_path
 
 AsUser = Annotated[
@@ -29,11 +29,7 @@ def database() -> Iterator[sqlite3.Connection]:
     except CoveredError as exc:
         fail(f"{exc.code}: {exc.message}")
     except ValidationError as exc:
-        details = "; ".join(
-            f"{'.'.join(map(str, e['loc'])) or 'input'}: {e['msg']}"
-            for e in exc.errors()
-        )
-        fail(f"validation_error: {details}")
+        fail(f"validation_error: {describe_validation_errors(exc.errors())}")
     finally:
         conn.close()
 

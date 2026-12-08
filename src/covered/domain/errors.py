@@ -4,6 +4,9 @@ Each error carries a stable `code` (SPEC §7) so the API can render
 `{"error": code, "message": message}` without knowing every error class.
 """
 
+from collections.abc import Mapping, Sequence
+from typing import Any
+
 
 class CoveredError(Exception):
     """Base class for every expected, user-facing error."""
@@ -69,3 +72,20 @@ class ForbiddenError(CoveredError):
     """The caller is known but may not do this."""
 
     code = "forbidden"
+
+
+def describe_validation_errors(
+    errors: Sequence[Mapping[str, Any]], limit: int | None = None
+) -> str:
+    """Pydantic `exc.errors()` as one line: `loc: msg; ...` (`msg` if no loc).
+
+    With `limit`, only the first problems are listed, followed by "(+N more)".
+    """
+    problems = [_problem(error) for error in errors[:limit]]
+    more = len(errors) - len(problems)
+    return "; ".join(problems) + (f" (+{more} more)" if more > 0 else "")
+
+
+def _problem(error: Mapping[str, Any]) -> str:
+    location = ".".join(str(part) for part in error.get("loc", ()))
+    return f"{location}: {error['msg']}" if location else error["msg"]

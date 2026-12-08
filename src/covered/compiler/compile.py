@@ -11,6 +11,7 @@ from covered.compiler.result import (
 )
 from covered.compiler.schema import CompilationResult
 from covered.compiler.validation import validate_result
+from covered.domain.errors import describe_validation_errors
 
 
 def compile_text(text: str, provider: Provider) -> CompileOutcome:
@@ -28,21 +29,10 @@ def compile_text(text: str, provider: Provider) -> CompileOutcome:
     try:
         result = CompilationResult.model_validate_json(reply.payload)
     except ValidationError as error:
-        return CompileFailure(
-            error=f"schema_invalid: {_summarize(error)}", meta=reply.meta
-        )
+        problems = describe_validation_errors(error.errors(), limit=3)
+        return CompileFailure(error=f"schema_invalid: {problems}", meta=reply.meta)
 
     rules, uncompilable = validate_result(result, text)
     return CompileSuccess(
         rules=tuple(rules), uncompilable=tuple(uncompilable), meta=reply.meta
     )
-
-
-def _summarize(error: ValidationError, limit: int = 3) -> str:
-    """Short, human-readable list of the first validation problems."""
-    problems = [
-        f"{'.'.join(str(part) for part in item['loc'])}: {item['msg']}"
-        for item in error.errors()[:limit]
-    ]
-    more = error.error_count() - len(problems)
-    return "; ".join(problems) + (f" (+{more} more)" if more > 0 else "")

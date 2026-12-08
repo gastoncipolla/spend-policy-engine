@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException
 
-from covered.domain.errors import CoveredError
+from covered.domain.errors import CoveredError, describe_validation_errors
 
 STATUS_BY_CODE = {
     "validation_error": 422,
@@ -40,17 +40,11 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _validation_error(
         request: Request, exc: RequestValidationError | ValidationError
     ) -> JSONResponse:
-        return error_response(422, "validation_error", _describe(exc.errors()))
+        return error_response(
+            422, "validation_error", describe_validation_errors(exc.errors())
+        )
 
     @app.exception_handler(HTTPException)
     async def _http_error(request: Request, exc: HTTPException) -> JSONResponse:
         code = "not_found" if exc.status_code == 404 else "http_error"
         return error_response(exc.status_code, code, str(exc.detail))
-
-
-def _describe(errors) -> str:
-    parts = []
-    for error in errors:
-        location = ".".join(str(part) for part in error.get("loc", ()))
-        parts.append(f"{location}: {error['msg']}" if location else error["msg"])
-    return "; ".join(parts)
