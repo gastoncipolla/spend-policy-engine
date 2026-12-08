@@ -31,7 +31,9 @@ from covered.domain.rules import (
     RuleType,
     TimeRestrictionParams,
     TimeWindow,
+    params_conflict,
 )
+from covered.domain.text import clause_in_text, normalize_whitespace
 
 __all__ = [
     "ALL_CATEGORIES",
@@ -59,4 +61,7 @@ __all__ = [
     "TimeRestrictionParams",
     "TimeWindow",
     "UncompilableEffect",
+    "clause_in_text",
+    "normalize_whitespace",
+    "params_conflict",
 ]

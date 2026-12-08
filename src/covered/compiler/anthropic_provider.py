@@ -65,7 +65,8 @@ class AnthropicProvider:
 
         Without `api_key` the SDK reads `ANTHROPIC_API_KEY` from the environment.
         """
-        self.model = model or os.environ.get("COVERED_MODEL", DEFAULT_MODEL)
+        # An empty COVERED_MODEL (as in .env.example) means unset, not model "".
+        self.model = model or os.environ.get("COVERED_MODEL") or DEFAULT_MODEL
         self.client = client or anthropic.Anthropic(
             api_key=api_key, max_retries=MAX_RETRIES, timeout=TIMEOUT_SECONDS
         )

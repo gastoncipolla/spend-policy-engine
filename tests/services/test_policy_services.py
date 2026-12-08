@@ -263,6 +263,41 @@ def test_activation_blocked_by_approved_conflict(conn, draft):
     )
 
 
+def test_activation_blocked_by_clashing_manual_rule(conn, draft):
+    detail = compile_version(conn, FINANCE, draft, 1, lambda text: _success())
+    _approve_all(conn, detail)
+    stricter = MaxAmountParams(category=Category.MEALS, amount_minor=3000)
+    manual = policies.add_manual_rule(conn, FINANCE, draft, 1, stricter, MEALS_CLAUSE)
+    expected = f"approved rules conflict: R{detail.rules[0].id}, R{manual.id}$"
+    with pytest.raises(ActivationBlockedError, match=expected):
+        policies.activate_version(conn, FINANCE, draft, 1)
+
+
+def test_activation_blocked_by_edit_that_clashes(conn, draft):
+    _meals, second = (
+        policies.add_manual_rule(conn, FINANCE, draft, 1, params, clause)
+        for params, clause in SAMPLE_RULES[2:4]
+    )
+    same_params = MaxAmountParams(category=Category.MEALS, amount_minor=5000)
+    policies.update_rule(conn, FINANCE, second.id, params=same_params)
+    # Identical params are a duplicate, not a contradiction.
+    assert policies.activate_version(conn, FINANCE, draft, 1).status is (
+        VersionStatus.ACTIVE
+    )
+
+    policies.create_version(conn, FINANCE, draft, POLICY_TEXT)
+    third, fourth = (
+        policies.add_manual_rule(conn, FINANCE, draft, 2, params, clause)
+        for params, clause in SAMPLE_RULES[2:4]
+    )
+    clash = MaxAmountParams(category=Category.MEALS, amount_minor=9000)
+    policies.update_rule(conn, FINANCE, fourth.id, params=clash)
+    with pytest.raises(
+        ActivationBlockedError, match=rf"conflict: R{third.id}, R{fourth.id}$"
+    ):
+        policies.activate_version(conn, FINANCE, draft, 2)
+
+
 def test_activation_blocked_after_failed_compile(conn, draft):
     compile_version(conn, FINANCE, draft, 1, lambda text: CompilationFailure(error="x"))
     with pytest.raises(ActivationBlockedError):

@@ -17,8 +17,12 @@ from covered.compiler.result import (
     ValidatedUncompilable,
 )
 from covered.compiler.schema import CompilationResult, ProposedRule
-from covered.compiler.text import clause_in_text
-from covered.domain import ALL_CATEGORIES, UncompilableEffect
+from covered.domain import (
+    ALL_CATEGORIES,
+    UncompilableEffect,
+    clause_in_text,
+    params_conflict,
+)
 
 
 def validate_result(
@@ -76,19 +80,6 @@ def _dropped(rule: ProposedRule) -> ValidatedUncompilable:
 def _conflicting_indexes(rules: list[ProposedRule]) -> set[int]:
     flagged: set[int] = set()
     for (i, a), (j, b) in combinations(enumerate(rules), 2):
-        if _conflict(a, b):
+        if params_conflict(a.params, b.params):
             flagged.update((i, j))
     return flagged
-
-
-def _conflict(a: ProposedRule, b: ProposedRule) -> bool:
-    """Same type, overlapping categories, different params.
-
-    A rule without explicit categories (`categories = None`) applies to every
-    category, so it overlaps any rule of the same type.
-    """
-    if a.params.type != b.params.type or a.params == b.params:
-        return False
-    cats_a = a.params.explicit_categories()
-    cats_b = b.params.explicit_categories()
-    return not cats_a or not cats_b or bool(cats_a & cats_b)
