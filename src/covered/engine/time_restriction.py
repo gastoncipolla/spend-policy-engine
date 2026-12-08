@@ -7,9 +7,8 @@ has a non-blank justification -> needs_approval.
 from zoneinfo import ZoneInfo
 
 from covered.domain import ExpenseInput, TimeRestrictionParams
+from covered.domain.rules import WEEKDAY_NAMES
 from covered.engine.finding import Finding, needs_approval, rejected
-
-_DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 def check(
@@ -27,7 +26,7 @@ def check(
 
     message = (
         f"{expense.category} expenses are allowed only {_describe(params)}; "
-        f"this one occurred {_DAY_NAMES[local.weekday()]} {local:%H:%M} (company time)"
+        f"this one occurred {WEEKDAY_NAMES[local.weekday()]} {local:%H:%M} (company time)"
     )
     if params.justification_allows_review and expense.has_justification:
         return needs_approval(f"{message}. Justification provided, review required")
@@ -35,7 +34,7 @@ def check(
 
 
 def _describe(params: TimeRestrictionParams) -> str:
-    days = ", ".join(_DAY_NAMES[day] for day in sorted(params.allowed_weekdays))
+    days = ", ".join(WEEKDAY_NAMES[day] for day in sorted(params.allowed_weekdays))
     if params.allowed_hours is None:
         return f"on {days}"
     return f"on {days} {params.allowed_hours.start}-{params.allowed_hours.end}"

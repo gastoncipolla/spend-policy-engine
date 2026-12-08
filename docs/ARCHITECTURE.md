@@ -211,7 +211,7 @@ actually in the code are listed.
 
 ### 3.5 Factory and dependency injection
 
-- **Where:** [`compiler/factory.py` `get_provider`](../src/covered/compiler/factory.py#L17-L32) picks
+- **Where:** [`compiler/factory.py` `get_provider`](../src/covered/compiler/factory.py#L12-L18) picks
   mock or Anthropic from the environment;
   [`default_compiler`](../src/covered/services/provider_compiler.py#L55-L57) wraps it;
   [`api/app.py` `create_app`](../src/covered/api/app.py#L17-L39) accepts `db_path` and `compiler`

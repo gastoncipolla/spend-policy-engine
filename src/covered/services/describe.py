@@ -3,6 +3,7 @@
 from covered.domain import CATEGORY_NAMES, Outcome, RuleParams
 from covered.domain.money import format_money
 from covered.domain.rules import (
+    WEEKDAY_NAMES,
     MaxAmountParams,
     PeriodLimitParams,
     PreApprovalThresholdParams,
@@ -15,8 +16,6 @@ OUTCOME_LABELS = {
     Outcome.NEEDS_APPROVAL: "Needs approval",
     Outcome.REJECTED: "Rejected",
 }
-
-WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 def category_name(code: str) -> str:
@@ -52,7 +51,7 @@ def describe_rule(params: RuleParams) -> str:
 
 
 def _time_window(params: TimeRestrictionParams) -> str:
-    days = ", ".join(WEEKDAYS[day] for day in sorted(params.allowed_weekdays))
+    days = ", ".join(WEEKDAY_NAMES[day] for day in sorted(params.allowed_weekdays))
     text = f"only on {days}"
     if params.allowed_hours is not None:
         text += f", {params.allowed_hours.start}-{params.allowed_hours.end}"

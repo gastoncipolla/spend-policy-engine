@@ -23,8 +23,14 @@ Everything under "After submission" came later.
   current time, instead of saying noon was used (#19).
 
 ### Changed
-- One `clause_in_text` helper (`covered.compiler.text`) instead of a copy in the policy
-  services (#18).
+- One `clause_in_text` helper instead of a copy in the policy services; it and the rule
+  conflict check live in `covered.domain`, so the services do not import the compiler (#18, #19).
+- Removed the unused `unconfigured_compiler` and `COMPANY_CURRENCY` (#20).
+- One `WEEKDAY_NAMES` constant for rule messages and rule descriptions (#20).
+- The compiler and intake providers share their call metadata, error class and
+  `COVERED_PROVIDER` switch (`covered.llm`) (#20).
+- One formatter for validation errors in the API, CLI and compiler; a problem with no field is
+  shown as its message alone (#20).
 
 ## Challenge submission (2026-11-20)
 

@@ -6,26 +6,16 @@ on whatever the employee confirms.
 """
 
 from datetime import datetime
-from decimal import Decimal
 from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
 from covered.domain import Category
+from covered.llm import CallError, CallMeta
 
 
-class IntakeMeta(BaseModel):
-    """What one provider call cost. Fields are None when unknown."""
-
-    model_config = ConfigDict(frozen=True)
-
-    provider: str
-    model: str
-    prompt_version: str
-    input_tokens: int | None = None
-    output_tokens: int | None = None
-    latency_ms: int | None = None
-    cost_usd: Decimal | None = None
+class IntakeMeta(CallMeta):
+    """What one intake provider call cost."""
 
 
 class IntakeReply(BaseModel):
@@ -37,13 +27,8 @@ class IntakeReply(BaseModel):
     meta: IntakeMeta
 
 
-class IntakeProviderError(Exception):
+class IntakeProviderError(CallError):
     """The provider produced nothing usable (API error, refusal, truncation...)."""
-
-    def __init__(self, message: str, meta: IntakeMeta) -> None:
-        super().__init__(message)
-        self.message = message
-        self.meta = meta
 
 
 class IntakeProvider(Protocol):

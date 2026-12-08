@@ -23,6 +23,9 @@ CategoryList = Annotated[list[Category], Field(min_length=1)]
 Weekday = Annotated[int, Field(strict=True, ge=0, le=6)]
 """0 = Monday ... 6 = Sunday (same as `datetime.weekday()`)."""
 
+WEEKDAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+"""Short names indexed by `Weekday`."""
+
 
 class RuleType(StrEnum):
     MAX_AMOUNT = "max_amount"
