@@ -12,6 +12,7 @@ import sqlite3
 
 from pydantic import BaseModel
 
+from covered.compiler.text import clause_in_text
 from covered.domain import (
     Category,
     CompiledPolicy,
@@ -273,12 +274,21 @@ def _activation_problems(
     ]
     problems = []
     if proposed:
-        problems.append(f"rules still proposed: {proposed}")
+        problems.append(f"rules still proposed: {_labels('R', proposed)}")
     if unconfirmed:
-        problems.append(f"uncompilable clauses not confirmed: {unconfirmed}")
+        problems.append(
+            f"uncompilable clauses not confirmed: {_labels('U', unconfirmed)}"
+        )
     if conflicts:
-        problems.append(f"approved rules flagged as conflict: {conflicts}")
+        problems.append(
+            f"approved rules flagged as conflict: {_labels('R', conflicts)}"
+        )
     return problems
+
+
+def _labels(prefix: str, ids: list[int]) -> str:
+    """The ids as the finance page labels them: R17, R18 (not a raw list)."""
+    return ", ".join(f"{prefix}{item_id}" for item_id in ids)
 
 
 # Compiled policies for the engine
@@ -350,15 +360,6 @@ def require_editable(
             f"policy {policy_id} version {version} is compiling"
         )
     return stored
-
-
-def normalize_whitespace(text: str) -> str:
-    return " ".join(text.split())
-
-
-def clause_in_text(clause: str, text: str) -> bool:
-    normalized = normalize_whitespace(clause)
-    return bool(normalized) and normalized in normalize_whitespace(text)
 
 
 def _detail(conn: sqlite3.Connection, version: PolicyVersion) -> VersionDetail:
