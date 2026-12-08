@@ -11,7 +11,7 @@ whose lock was taken over stores nothing when it finally returns.
 
 import sqlite3
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
@@ -72,7 +72,7 @@ class CompilationSuccess:
 @dataclass(frozen=True)
 class CompilationFailure:
     error: str
-    meta: dict[str, Any] | None = field(default=None)
+    meta: dict[str, Any] | None = None
 
 
 CompilationOutcome = CompilationSuccess | CompilationFailure
@@ -87,11 +87,6 @@ class _LockLost(Exception):
 
 class Compiler(Protocol):
     def __call__(self, text: str) -> CompilationOutcome: ...
-
-
-def unconfigured_compiler(text: str) -> CompilationOutcome:
-    """Default until a real provider is wired in."""
-    return CompilationFailure(error="compiler not configured")
 
 
 def compile_version(
