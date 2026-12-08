@@ -242,7 +242,9 @@ def test_activation_blocked_while_review_is_pending(conn, draft, pending):
             categories=["*"],
             effect=UncompilableEffect.REQUIRES_REVIEW,
         )
-    with pytest.raises(ActivationBlockedError):
+    # Named as on the finance page: R<id> for rules, U<id> for clauses.
+    label = {"rule": r"proposed: R\d+$", "uncompilable": r"not confirmed: U\d+$"}
+    with pytest.raises(ActivationBlockedError, match=label[pending]):
         policies.activate_version(conn, FINANCE, draft, 1)
 
 

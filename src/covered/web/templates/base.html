@@ -64,7 +64,11 @@
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
-        document.querySelectorAll("details.user-menu[open]").forEach((menu) => menu.removeAttribute("open"));
+        document.querySelectorAll("details.user-menu[open]").forEach((menu) => {
+          const hadFocus = menu.contains(document.activeElement);
+          menu.removeAttribute("open");
+          if (hadFocus) menu.querySelector("summary").focus();  // focus never stays on a hidden item
+        });
       }
     });
   </script>

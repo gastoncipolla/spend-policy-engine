@@ -184,8 +184,8 @@ def home(request: Request, conn: Conn) -> RedirectResponse:
     return RedirectResponse(target, status_code=303)
 
 
-def demo_panel(request: Request, conn: Conn) -> HTMLResponse:
-    return _render(request, conn, _actor(request, conn), "index.html")
+def demo_panel(request: Request, conn: Conn, error: str | None = None) -> HTMLResponse:
+    return _render(request, conn, _actor(request, conn), "index.html", error=error)
 
 
 # Employee
@@ -341,8 +341,9 @@ def finance_page(
     notice: str | None = None,
 ) -> HTMLResponse | RedirectResponse:
     actor = _actor(request, conn)
-    if actor is None:
-        return RedirectResponse(DEMO, status_code=303)
+    if actor is None:  # keep the reason a finance form was refused, if any
+        query = f"?{urlencode({'error': error})}" if error else ""
+        return RedirectResponse(DEMO + query, status_code=303)
     if not authz.is_finance(actor):
         message = "The finance view is for finance."
         return _render(
