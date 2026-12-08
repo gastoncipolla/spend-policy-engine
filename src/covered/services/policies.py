@@ -13,8 +13,6 @@ from itertools import combinations
 
 from pydantic import BaseModel
 
-from covered.compiler.text import clause_in_text
-from covered.compiler.validation import params_conflict
 from covered.domain import (
     Category,
     CompiledPolicy,
@@ -22,6 +20,8 @@ from covered.domain import (
     PolicyRule,
     RuleParams,
     UncompilableEffect,
+    clause_in_text,
+    params_conflict,
 )
 from covered.domain.errors import (
     ActivationBlockedError,
