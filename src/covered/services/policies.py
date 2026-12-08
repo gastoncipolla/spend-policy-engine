@@ -9,10 +9,12 @@ records who did it (SPEC §12a).
 """
 
 import sqlite3
+from itertools import combinations
 
 from pydantic import BaseModel
 
 from covered.compiler.text import clause_in_text
+from covered.compiler.validation import params_conflict
 from covered.domain import (
     Category,
     CompiledPolicy,
@@ -267,11 +269,9 @@ def _activation_problems(
     items = rule_store.list_uncompilable(conn, policy_id, version)
     proposed = [r.id for r in rules if r.status is RuleStatus.PROPOSED]
     unconfirmed = [i.id for i in items if i.status is not UncompilableStatus.CONFIRMED]
-    conflicts = [
-        r.id
-        for r in rules
-        if r.status is RuleStatus.APPROVED and CONFLICT_FLAG in r.flags
-    ]
+    approved = [r for r in rules if r.status is RuleStatus.APPROVED]
+    conflicts = [r.id for r in approved if CONFLICT_FLAG in r.flags]
+    clashing = _clashing_ids(approved)
     problems = []
     if proposed:
         problems.append(f"rules still proposed: {_labels('R', proposed)}")
@@ -283,7 +283,21 @@ def _activation_problems(
         problems.append(
             f"approved rules flagged as conflict: {_labels('R', conflicts)}"
         )
+    if clashing:
+        problems.append(f"approved rules conflict: {_labels('R', clashing)}")
     return problems
+
+
+def _clashing_ids(approved: list[StoredRule]) -> list[int]:
+    """Ids of approved rules that conflict with another approved rule."""
+    # SPEC-QUESTION: SPEC §5 only flags conflicts within one compile. A manual
+    # rule, an edit or a recompile can bring two contradictory rules together
+    # with no flag, so the gate re-runs the same check over all approved rules.
+    clashing: set[int] = set()
+    for a, b in combinations(approved, 2):
+        if params_conflict(a.params, b.params):
+            clashing.update((a.id, b.id))
+    return sorted(clashing)
 
 
 def _labels(prefix: str, ids: list[int]) -> str:
