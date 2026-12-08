@@ -254,7 +254,8 @@ actually in the code are listed.
 - **Where:** `store/expenses.py`, `store/policies.py`, `store/rules.py`, `store/employees.py`,
   `store/idempotency.py`: plain functions that take a connection, run SQL and return frozen records
   (e.g. [`period_totals`](../src/covered/store/expenses.py#L81-L98)). Schema changes are numbered SQL
-  files applied by [`migrate`](../src/covered/store/db.py#L47-L82).
+  files applied by [`migrate`](../src/covered/store/db.py#L47-L82); the resulting tables and
+  relationships are in [DATA-MODEL](DATA-MODEL.md).
 - **Why:** all SQL in one package; services read like the use case, not like SQL.
 - **Trade-off:** the docstrings say "repository", but there is no abstract repository interface or
   in-memory implementation; this is closer to Fowler's Table Data Gateway. Moving to Postgres means

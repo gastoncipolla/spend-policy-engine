@@ -6,6 +6,11 @@ Everything under "After submission" came later.
 
 ## After submission
 
+### Added
+- [`docs/DATA-MODEL.md`](docs/DATA-MODEL.md): an ER diagram with the tables, keys and
+  relationships, the constraints, which relationships have no foreign key (on purpose or as a
+  gap) and the move to Postgres. A test checks its foreign keys against the migrated schema (#22).
+
 ### Fixed
 - After submitting an expense the form is cleared, so pressing *Submit* again no longer files
   the same expense twice (#18).
