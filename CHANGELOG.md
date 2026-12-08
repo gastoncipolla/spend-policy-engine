@@ -31,6 +31,8 @@ Everything under "After submission" came later.
   `COVERED_PROVIDER` switch (`covered.llm`) (#20).
 - One formatter for validation errors in the API, CLI and compiler; a problem with no field is
   shown as its message alone (#20).
+- Code links in `docs/ARCHITECTURE.md` point at the current lines again, and a test keeps them
+  from going stale.
 
 ## Challenge submission (2026-11-20)
 
